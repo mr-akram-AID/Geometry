@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AID Math Explorer | Mr. Akram</title>
+    <style>
+        :root {
+            --bg: #f4f6f9;
+            --card: #ffffff;
+            --text: #1a1f2b;
+            --text-secondary: #4a5060;
+            --emerald: #2ecc71;
+            --emerald-dark: #27ae60;
+            --emerald-light: #5dfc9e;
+            --purple: #8e44ad;
+            --coral: #e8735a;
+            --font: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            --radius: 20px;
+            --radius-sm: 12px;
+            --shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+            --border: 1px solid rgba(0, 0, 0, 0.06);
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: var(--font);
+            background: linear-gradient(135deg, #eef2f7 0%, #f8fafc 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text);
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+        .app-container {
+            width: 100%;
+            max-width: 750px;
+            min-height: 100vh;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .screen {
+            display: none;
+            width: 100%;
+            max-width: 680px;
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 32px 24px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            position: relative;
+            border: var(--border);
+            animation: fadeSlideIn 0.5s ease;
+        }
+        .screen.active {
+            display: block;
+        }
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        @keyframes pulse {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+        @keyframes shake {
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+            25% {
+                transform: translateX(-6px);
+            }
+            50% {
+                transform: translateX(6px);
+            }
+            75% {
+                transform: translateX(-4px);
+            }
+        }
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(-40px) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(130px) rotate(720deg);
+                opacity: 0;
+            }
+        }
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) scale(0.6);
+                opacity: 0.5;
+            }
+        }
+        @keyframes popBurst {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(3);
+                opacity: 0;
+            }
+        }
+        .logo-aid {
+            font-size: 3em;
+            font-weight: 900;
+            letter-spacing: 5px;
+            background: linear-gradient(135deg, #1a1f2b, #2ecc71, #27ae60);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: inline-block;
+        }
+        .logo-compass {
+            font-size: 2.5em;
+            display: inline-block;
+            margin: 0 8px;
+            color: #2ecc71;
+        }
+        .logo-subtitle {
+            font-size: 0.9em;
+            color: var(--text-secondary);
+            letter-spacing: 2px;
+            margin-top: -4px;
+        }
+        .logo-subtitle span {
+            color: var(--emerald-dark);
+            font-weight: 700;
+        }
+        .btn {
+            display: inline-block;
+            padding: 14px 32px;
+            border-radius: 30px;
+            font-size: 1.05em;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            letter-spacing: 1px;
+            transition: all 0.25s;
+            font-family: var(--font);
+            margin: 6px;
+            outline: none;
+        }
+        .btn-emerald {
+            background: var(--emerald);
+            color: #fff;
+            box-shadow: 0 6px 18px rgba(46, 204, 113, 0.25);
+        }
+        .btn-emerald:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 24px rgba(46, 204, 113, 0.35);
+        }
+        .btn-purple {
+            background: var(--purple);
+            color: #fff;
+            box-shadow: 0 6px 18px rgba(142, 68, 173, 0.25);
+        }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--emerald);
+            color: var(--emerald-dark);
+        }
+        .btn-outline:hover {
+            background: rgba(46, 204, 113, 0.06);
+        }
+        .btn-sm {
+            padding: 10px 22px;
+            font-size: 0.95em;
+            border-radius: 26px;
+        }
+        .input-name {
+            width: 100%;
+            max-width: 360px;
+            padding: 14px 20px;
+            border-radius: 30px;
+            border: 2px solid rgba(0, 0, 0, 0.1);
+            background: #f9fafb;
+            color: #1a1f2b;
+            font-size: 1.2em;
+            text-align: center;
+            font-family: var(--font);
+            letter-spacing: 1px;
+            transition: all 0.3s;
+            outline: none;
+        }
+        .input-name:focus {
+            border-color: var(--emerald);
+            box-shadow: 0 0 20px rgba(46, 204, 113, 0.15);
+        }
+        .topics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 16px;
+        }
+        @media (max-width: 500px) {
+            .topics-grid {
+                grid-template-columns: 1fr;
+            }
+            .logo-aid {
+                font-size: 2.2em;
+            }
+            .screen {
+                padding: 20px 12px;
+            }
+            .btn {
+                padding: 12px 22px;
+                font-size: 0.95em;
+            }
+        }
+        .topic-card {
+            background: #f9fafb;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            border-radius: var(--radius-sm);
+            padding: 16px 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        .topic-card:hover {
+            border-color: var(--emerald);
+            background: rgba(46, 204, 113, 0.04);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+        }
+        .topic-num {
+            font-size: 0.75em;
+            color: var(--emerald-dark);
+            letter-spacing: 2px;
+            font-weight: 700;
+        }
+        .topic-title {
+            font-size: 0.95em;
+            font-weight: 600;
+            color: #2d3748;
+        }
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .score-badge {
+            background: var(--emerald);
+            color: #fff;
+            border-radius: 25px;
+            padding: 8px 18px;
+            font-weight: 800;
+        }
+        .progress-bar-wrap {
+            width: 100%;
+            height: 8px;
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 10px;
+            margin-bottom: 16px;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--emerald);
+            border-radius: 10px;
+            transition: width 0.4s;
+        }
+        .question-text {
+            font-size: 1.3em;
+            font-weight: 700;
+            margin: 14px 0;
+            color: #1a1f2b;
+            line-height: 1.5;
+        }
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 16px 0;
+        }
+        @media (max-width: 420px) {
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+            .question-text {
+                font-size: 1.15em;
+            }
+        }
+        .option-btn {
+            padding: 16px 14px;
+            border-radius: var(--radius-sm);
+            border: 2px solid rgba(0, 0, 0, 0.1);
+            background: #f9fafb;
+            color: #2d3748;
+            font-size: 1.05em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: var(--font);
+        }
+        .option-btn:hover {
+            border-color: var(--emerald);
+            background: rgba(46, 204, 113, 0.04);
+        }
+        .option-btn.correct-flash {
+            border-color: var(--emerald) !important;
+            background: rgba(46, 204, 113, 0.15) !important;
+            animation: pulse 0.4s;
+        }
+        .option-btn.wrong-flash {
+            border-color: var(--coral) !important;
+            background: rgba(232, 115, 90, 0.15) !important;
+            animation: shake 0.4s;
+        }
+        .option-btn:disabled {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+        .interactive-area {
+            margin: 10px auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        canvas.interactive-canvas {
+            border-radius: 12px;
+            background: #fff;
+            border: 2px solid rgba(0, 0, 0, 0.08);
+            cursor: pointer;
+            max-width: 100%;
+            touch-action: manipulation;
+        }
+        .feedback-msg {
+            font-size: 1.1em;
+            font-weight: 700;
+            margin: 8px 0;
+            min-height: 28px;
+        }
+        .feedback-msg.correct {
+            color: #2ecc71;
+        }
+        .feedback-msg.wrong {
+            color: #e8735a;
+        }
+        .step-by-step {
+            background: #f0fff4;
+            border-radius: var(--radius-sm);
+            padding: 14px 16px;
+            margin: 10px 0;
+            text-align: left;
+            font-size: 0.95em;
+            color: #2d3748;
+            line-height: 1.6;
+            border-left: 4px solid var(--emerald);
+        }
+        .mini-game-area {
+            position: relative;
+            width: 100%;
+            height: 380px;
+            background: #f0f4ff;
+            border-radius: var(--radius);
+            overflow: hidden;
+            margin: 12px 0;
+            border: 2px dashed rgba(0, 0, 0, 0.1);
+        }
+        .target-item {
+            position: absolute;
+            font-size: 3.2em;
+            cursor: pointer;
+            pointer-events: auto;
+            z-index: 2;
+            animation: floatUp 3s linear forwards;
+        }
+        .target-item:active {
+            transform: scale(1.2);
+        }
+        .target-item.popped {
+            animation: popBurst 0.3s ease forwards;
+            pointer-events: none;
+        }
+        .mini-timer {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            font-weight: 800;
+            font-size: 1.3em;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 8px 16px;
+            border-radius: 20px;
+            z-index: 5;
+        }
+        .mini-score-pop {
+            position: absolute;
+            top: 12px;
+            left: 16px;
+            font-weight: 800;
+            font-size: 1.3em;
+            color: #2ecc71;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 8px 16px;
+            border-radius: 20px;
+            z-index: 5;
+        }
+        .certificate {
+            background: #fff;
+            border: 3px double var(--emerald);
+            border-radius: var(--radius);
+            padding: 28px 22px;
+            text-align: center;
+        }
+        .certificate h2 {
+            color: var(--emerald-dark);
+            font-size: 1.7em;
+        }
+        .student-name {
+            font-size: 2em;
+            font-weight: 900;
+            letter-spacing: 2px;
+        }
+        .cert-score {
+            font-size: 3em;
+            font-weight: 900;
+            color: var(--emerald);
+        }
+        .signature {
+            margin-top: 18px;
+            font-style: italic;
+            color: #4a5060;
+            border-top: 1px solid rgba(0, 0, 0, 0.08);
+            padding-top: 12px;
+        }
+        .signature strong {
+            color: var(--emerald-dark);
+            font-size: 1.3em;
+            font-style: normal;
+        }
+        .leaderboard {
+            margin: 14px 0;
+            text-align: left;
+        }
+        .lb-row {
+            display: flex;
+            align-items: center;
+            padding: 10px 14px;
+            border-radius: 10px;
+            margin: 5px 0;
+            gap: 10px;
+            font-weight: 600;
+        }
+        .lb-row.gold-row {
+            background: #f9ffe6;
+            border: 1px solid rgba(46, 204, 113, 0.2);
+        }
+        .confetti-piece {
+            position: fixed;
+            pointer-events: none;
+            z-index: 999;
+            animation: confettiFall 1.2s ease-in forwards;
+            font-size: 1.5em;
+        }
+        .hidden {
+            display: none !important;
+        }
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container" id="appContainer">
+        <div class="screen active" id="screenWelcome">
+            <div><span class="logo-compass">🧭</span><span class="logo-aid">AID</span><span class="logo-compass">🗺️</span></div>
+            <div class="logo-subtitle">Math Explorer · with <span>Mr. Akram</span></div>
+            <p style="font-size:1.1em;color:#4a5060;margin:16px 0;">📐 Area · Surface Area · Volume</p>
+            <button class="btn btn-emerald" id="btnStartAdventure">🚀 Begin Exploring</button>
+        </div>
+        <div class="screen" id="screenNameEntry">
+            <div style="font-size:2em;"><span class="logo-compass">🧭</span> <span style="color:var(--emerald-dark);font-weight:900;">AID</span> <span class="logo-compass">🗺️</span></div>
+            <div class="logo-subtitle">with <span>Mr. Akram</span></div>
+            <h3 style="color:#1a1f2b;margin:12px 0;">Your name, Explorer? 🧭</h3>
+            <input type="text" class="input-name" id="studentNameInput" placeholder="Your Name Here..." maxlength="30" autocomplete="off">
+            <div style="margin-top:18px;"><button class="btn btn-emerald" id="btnConfirmName">Let's Explore! 🗺️</button></div>
+            <p id="nameError" style="color:#e8735a;font-size:0.85em;min-height:20px;margin-top:6px;"></p>
+        </div>
+        <div class="screen" id="screenTopics">
+            <div style="font-size:1.4em;"><span class="logo-compass">🧭</span> <span style="color:var(--emerald-dark);font-weight:900;">AID</span></div>
+            <div class="logo-subtitle">Welcome, <span id="displayNameTopics"></span>!</div>
+            <h3 style="color:#1a1f2b;margin:10px 0;">Choose Your Topic 📚</h3>
+            <div class="topics-grid" id="topicsGrid"></div>
+            <button class="btn btn-outline btn-sm" id="btnChangeName" style="margin-top:16px;">↩ Change Name</button>
+        </div>
+        <div class="screen" id="screenQuiz">
+            <div class="quiz-header">
+                <span class="score-badge">⭐ <span id="quizScore">0</span>/10</span>
+                <span>Q<span id="qNum">1</span>/10</span>
+                <span style="color:#4a5060;" id="quizTopicLabel"></span>
+            </div>
+            <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressBar" style="width:0%;"></div></div>
+            <div class="question-text" id="questionText"></div>
+            <div id="mcOptions" class="options-grid"></div>
+            <div id="interactiveContainer" class="interactive-area hidden"></div>
+            <button class="btn btn-emerald btn-sm hidden" id="btnCheckInteractive">✅ Check Answer</button>
+            <div class="feedback-msg" id="feedbackMsg"></div>
+            <div class="step-by-step hidden" id="stepByStep"></div>
+            <button class="btn btn-purple btn-sm hidden" id="nextBtn">Next Question ➡</button>
+        </div>
+        <div class="screen" id="screenMiniGame">
+            <h3 style="color:#1a1f2b;">🎯 Target Tap! 🎯</h3>
+            <p style="color:#4a5060;">Only tap the <span id="targetLabel" style="font-weight:800;"></span></p>
+            <div class="mini-game-area" id="miniGameArea">
+                <span class="mini-timer" id="miniTimer">15s</span>
+                <span class="mini-score-pop">💥 <span id="miniPopCount">0</span></span>
+            </div>
+        </div>
+        <div class="screen" id="screenResults">
+            <h2 style="color:var(--emerald-dark);">🗺️ Expedition Complete! 🗺️</h2>
+            <p style="font-size:1.3em;">Your Score: <strong style="color:var(--emerald);font-size:1.8em;" id="resultsScore"></strong></p>
+            <div class="leaderboard" id="leaderboardArea"></div>
+            <div class="btn-row">
+                <button class="btn btn-emerald btn-sm" id="btnRetry">🔄 Retry Topic</button>
+                <button class="btn btn-purple btn-sm" id="btnAllTopics">📚 All Topics</button>
+                <button class="btn btn-outline btn-sm" id="btnViewCertificate">🎓 Certificate</button>
+                <button class="btn btn-outline btn-sm" id="btnHome">🏠 Home</button>
+            </div>
+        </div>
+        <div class="screen" id="screenCertificate">
+            <div class="certificate" id="certificateContent">
+                <h2>🏆 Certificate of Achievement 🏆</h2>
+                <p>This certifies that the explorer</p>
+                <div class="student-name" id="certStudentName"></div>
+                <p>mastered geometry with a score of</p>
+                <div class="cert-score" id="certScore"></div>
+                <p>out of 10!</p>
+                <div class="signature">Signed,<br><strong>Mr. Akram</strong><br><span style="font-size:0.7em;">AID Math Explorer Academy</span></div>
+            </div>
+            <div class="btn-row">
+                <button class="btn btn-emerald btn-sm" id="btnPrint">🖨️ Print / Save</button>
+                <button class="btn btn-outline btn-sm" id="btnBackToResults">↩ Back to Results</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        (function() {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            let audioCtx = null;
+            function ensureAudio() { if (!audioCtx) audioCtx = new AudioCtx(); if (audioCtx.state === 'suspended') audioCtx.resume(); }
+            function playTone(f, t, d, v = 0.12) {
+                try { ensureAudio(); const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.type = t; o.frequency.setValueAtTime(f, audioCtx.currentTime); g.gain.setValueAtTime(v, audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + d); o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + d); } catch (e) {}
+            }
+            function soundCorrect() { playTone(600, 'triangle', 0.15); setTimeout(() => playTone(750, 'triangle', 0.15), 100); setTimeout(() => playTone(900, 'triangle', 0.2), 200); }
+            function soundWrong() { playTone(180, 'sawtooth', 0.2); setTimeout(() => playTone(140, 'sawtooth', 0.22), 100); }
+            function soundPop() { playTone(700, 'triangle', 0.05); setTimeout(() => playTone(450, 'triangle', 0.05), 40); }
+            function soundCheer() { [600, 750, 900, 1100].forEach((f, i) => setTimeout(() => playTone(f, 'triangle', 0.18), i * 100)); }
+
+            let studentName = '', currentTopicIndex = -1, currentQuestionIndex = 0, score = 0, answered = false, miniGameActive = false;
+            let miniInterval = null, spawnInterval = null, miniPopCount = 0, miniTimerSec = 15;
+            let targetEmoji = '🐟';
+            let interactiveCanvasData = null;
+
+            function showScreen(id) {
+                document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+                document.getElementById(id).classList.add('active');
+            }
+            function goToNameEntry() { document.getElementById('studentNameInput').value = ''; showScreen('screenNameEntry'); }
+            function confirmName() {
+                const n = document.getElementById('studentNameInput').value.trim();
+                if (!n || n.length < 2) { document.getElementById('nameError').textContent = 'Please enter a valid name.'; return; }
+                studentName = n; document.getElementById('nameError').textContent = ''; goToTopics();
+            }
+            function goToTopics() { document.getElementById('displayNameTopics').textContent = studentName; buildTopicsGrid(); showScreen('screenTopics'); }
+            function goBackToWelcome() { studentName = ''; currentTopicIndex = -1; showScreen('screenWelcome'); }
+
+            const topics = [
+                { id: '7-1', title: 'Areas of Parallelograms & Rhombuses', icon: '▱', num: '7-1' },
+                { id: '7-2', title: 'Solve Triangle Area Problems', icon: '△', num: '7-2' },
+                { id: '7-3', title: 'Areas of Trapezoids & Kites', icon: '⏢', num: '7-3' },
+                { id: '7-4', title: 'Find Areas of Polygons', icon: '⬡', num: '7-4' },
+                { id: '7-5', title: 'Represent Solid Figures Using Nets', icon: '📦', num: '7-5' },
+                { id: '7-6', title: 'Find Surface Areas of Prisms', icon: '🧊', num: '7-6' },
+                { id: '7-7', title: 'Find Surface Areas of Pyramids', icon: '🔺', num: '7-7' },
+                { id: '7-8', title: 'Find Volume with Fractional Edge Lengths', icon: '📏', num: '7-8' },
+            ];
+
+            const allQuestions = {
+                '7-1': [
+                    { type:'mc', q:'Area of a parallelogram = ?', opts:['base × height','base × height ÷ 2','(base1+base2)×height ÷ 2','side × side'], correct:0, expl:'Area = base × height.' },
+                    { type:'interactive', q:'Click on the BASE of this parallelogram.', shape:'parallelogram_base', expl:'The base is the bottom side (highlighted).' },
+                    { type:'mc', q:'A parallelogram has base 8 cm and height 5 cm. Area?', opts:['40 cm²','20 cm²','13 cm²','80 cm²'], correct:0, expl:'8 × 5 = 40 cm².' },
+                    { type:'interactive', q:'Click on the HEIGHT of this parallelogram.', shape:'parallelogram_height', expl:'Height is the perpendicular distance between bases.' },
+                    { type:'mc', q:'A rhombus has diagonals 6 m and 10 m. Area?', opts:['30 m²','60 m²','16 m²','15 m²'], correct:0, expl:'Area = (d1×d2)/2 = (6×10)/2 = 30.' },
+                    { type:'mc', q:'If a rhombus has diagonals of 12 cm and 9 cm, its area is?', opts:['54 cm²','108 cm²','21 cm²','45 cm²'], correct:0, expl:'(12×9)/2 = 54.' },
+                    { type:'mc', q:'A parallelogram with base 10 m and height 7 m has area?', opts:['70 m²','35 m²','17 m²','140 m²'], correct:0, expl:'10 × 7 = 70.' },
+                    { type:'mc', q:'Which formula gives area of a rhombus?', opts:['(d1×d2)/2','b×h','s²','πr²'], correct:0, expl:'Rhombus area = half the product of diagonals.' },
+                    { type:'mc', q:'A square is a special parallelogram. Its area is?', opts:['side²','base×height','(diagonal1×diagonal2)/2','length×width'], correct:0, expl:'Square area = side × side.' },
+                    { type:'mc', q:'Find area of a rhombus with diagonals 5 in and 8 in.', opts:['20 in²','40 in²','13 in²','26 in²'], correct:0, expl:'(5×8)/2 = 20.' },
+                ],
+                '7-2': [
+                    { type:'mc', q:'Area of a triangle = ?', opts:['(base × height)/2','base × height','base + height','(base × height)×2'], correct:0, expl:'Triangle area = ½ × base × height.' },
+                    { type:'interactive', q:'Click on the HEIGHT of this triangle.', shape:'triangle_height', expl:'Height is the perpendicular line from the vertex to the base.' },
+                    { type:'mc', q:'Triangle base=12 cm, height=7 cm. Area?', opts:['42 cm²','84 cm²','19 cm²','38 cm²'], correct:0, expl:'½ × 12 × 7 = 42.' },
+                    { type:'interactive', q:'Click on the BASE of this triangle.', shape:'triangle_base', expl:'The base is the bottom side.' },
+                    { type:'mc', q:'A right triangle has legs 9 m and 12 m. Area?', opts:['54 m²','108 m²','21 m²','45 m²'], correct:0, expl:'½ × 9 × 12 = 54.' },
+                    { type:'mc', q:'If a triangle has base 5 ft and height 8 ft, area?', opts:['20 ft²','40 ft²','13 ft²','26 ft²'], correct:0, expl:'½ × 5 × 8 = 20.' },
+                    { type:'mc', q:'Which of these is the correct formula for a triangle?', opts:['A = ½bh','A = bh','A = b+h','A = bh/3'], correct:0, expl:'Always ½ × base × height.' },
+                    { type:'mc', q:'A triangle with base 14 cm and height 6 cm has area?', opts:['42 cm²','84 cm²','20 cm²','28 cm²'], correct:0, expl:'½ × 14 × 6 = 42.' },
+                    { type:'mc', q:'The height of a triangle is always?', opts:['Perpendicular to base','Equal to base','Double the base','Parallel to base'], correct:0, expl:'Height must be perpendicular to the base.' },
+                    { type:'mc', q:'Find area of triangle with base 3.5 m and height 4 m.', opts:['7 m²','14 m²','7.5 m²','3.5 m²'], correct:0, expl:'½ × 3.5 × 4 = 7.' },
+                ],
+                '7-3': [
+                    { type:'mc', q:'Area of a trapezoid = ?', opts:['(b1+b2)×h ÷ 2','b×h','(b1×b2)÷2','b1+b2+h'], correct:0, expl:'Average of bases times height.' },
+                    { type:'interactive', q:'Click on the LONGER BASE of this trapezoid.', shape:'trapezoid_longbase', expl:'The longer base is the bottom side.' },
+                    { type:'mc', q:'Trapezoid bases 5 cm and 9 cm, height 4 cm. Area?', opts:['28 cm²','14 cm²','56 cm²','20 cm²'], correct:0, expl:'(5+9)/2 × 4 = 7×4=28.' },
+                    { type:'mc', q:'Kite diagonals 8 in and 6 in. Area?', opts:['24 in²','48 in²','14 in²','28 in²'], correct:0, expl:'(8×6)/2 = 24.' },
+                    { type:'mc', q:'A trapezoid with bases 10 cm and 14 cm, height 5 cm. Area?', opts:['60 cm²','120 cm²','24 cm²','70 cm²'], correct:0, expl:'(10+14)/2 ×5 = 12×5=60.' },
+                    { type:'mc', q:'What is the area of a kite with diagonals 12 m and 4 m?', opts:['24 m²','48 m²','16 m²','8 m²'], correct:0, expl:'(12×4)/2=24.' },
+                    { type:'mc', q:'A trapezoid has area 40 cm², bases 6 cm and 10 cm. Find height.', opts:['5 cm','4 cm','8 cm','10 cm'], correct:0, expl:'40 = (6+10)/2 × h → 40=8h → h=5.' },
+                    { type:'mc', q:'The area of a kite is found using its?', opts:['Diagonals','Base and height','Sides','Perimeter'], correct:0, expl:'Kite area = (d1×d2)/2.' },
+                    { type:'mc', q:'A trapezoid with bases 7 m and 9 m, height 6 m. Area?', opts:['48 m²','96 m²','16 m²','54 m²'], correct:0, expl:'(7+9)/2 ×6 = 8×6=48.' },
+                    { type:'mc', q:'If a kite has diagonals 5 ft and 10 ft, its area is?', opts:['25 ft²','50 ft²','15 ft²','30 ft²'], correct:0, expl:'(5×10)/2=25.' },
+                ],
+                '7-4': [
+                    { type:'mc', q:'To find area of a regular hexagon, you can?', opts:['Divide into triangles','Multiply side×side','Use π','Guess'], correct:0, expl:'Break into 6 equilateral triangles.' },
+                    { type:'mc', q:'A rectangle 4 cm by 9 cm. Area?', opts:['36 cm²','13 cm²','26 cm²','72 cm²'], correct:0, expl:'4×9=36.' },
+                    { type:'mc', q:'Area of a square with side 7 m?', opts:['49 m²','14 m²','28 m²','21 m²'], correct:0, expl:'7²=49.' },
+                    { type:'mc', q:'A regular pentagon can be split into?', opts:['5 triangles','4 triangles','6 triangles','10 triangles'], correct:0, expl:'From center to vertices, 5 triangles.' },
+                    { type:'mc', q:'Find area of a rectangle 15 ft by 3 ft.', opts:['45 ft²','18 ft²','30 ft²','60 ft²'], correct:0, expl:'15×3=45.' },
+                    { type:'mc', q:'A composite shape made of two squares of side 2 cm each. Total area?', opts:['8 cm²','4 cm²','2 cm²','16 cm²'], correct:0, expl:'Each square 4, total 8.' },
+                    { type:'mc', q:'To estimate area of an irregular polygon, you can?', opts:['Break into rectangles and triangles','Use length×width','Ignore it','Just guess'], correct:0, expl:'Decompose into simpler shapes.' },
+                    { type:'mc', q:'A parallelogram is also a polygon. Its area is?', opts:['base×height','side²','(d1×d2)/2','1/2 bh'], correct:0, expl:'Parallelogram area = base × height.' },
+                    { type:'mc', q:'Area of a regular octagon can be found by dividing into?', opts:['8 triangles','6 triangles','4 squares','2 rectangles'], correct:0, expl:'8 congruent isosceles triangles from center.' },
+                    { type:'mc', q:'Which polygon has area formula length×width?', opts:['Rectangle','Triangle','Trapezoid','Kite'], correct:0, expl:'Rectangle area = length × width.' },
+                ],
+                '7-5': [
+                    { type:'mc', q:'A net of a cube has how many squares?', opts:['6','4','8','12'], correct:0, expl:'A cube has 6 faces.' },
+                    { type:'mc', q:'Which solid matches this net? (rectangular prism net shown)', opts:['Rectangular prism','Cube','Pyramid','Cylinder'], correct:0, expl:'The net folds into a rectangular prism.' },
+                    { type:'mc', q:'A net of a square pyramid has?', opts:['1 square + 4 triangles','4 squares','1 triangle + 4 squares','2 squares + 4 triangles'], correct:0, expl:'Square base and 4 triangular faces.' },
+                    { type:'mc', q:'A net of a triangular prism includes?', opts:['2 triangles + 3 rectangles','3 triangles','4 rectangles','1 triangle + 2 rectangles'], correct:0, expl:'Two triangular bases and three rectangular lateral faces.' },
+                    { type:'mc', q:'How many faces does a rectangular prism have?', opts:['6','4','8','5'], correct:0, expl:'A rectangular prism has 6 faces (like a cube).' },
+                    { type:'mc', q:'In a net, which faces are opposite?', opts:['Faces that do not share an edge in the solid','All faces','Only the top and bottom','None'], correct:0, expl:'Opposite faces are those that do not touch in the folded shape.' },
+                    { type:'mc', q:'A net of a cylinder consists of?', opts:['2 circles + 1 rectangle','1 circle + 2 triangles','3 rectangles','2 squares'], correct:0, expl:'Two circular bases and a curved rectangle.' },
+                    { type:'mc', q:'What is a net?', opts:['A 2D pattern that folds into a 3D shape','A 3D solid','A type of triangle','A measurement tool'], correct:0, expl:'A net is a flat pattern that can be folded to form a solid.' },
+                    { type:'mc', q:'How many vertices does a cube have?', opts:['8','6','12','4'], correct:0, expl:'A cube has 8 corners (vertices).' },
+                    { type:'mc', q:'Which shape cannot be folded into a cube?', opts:['A cross of 5 squares','A T-shape of 6 squares','A strip of 6 squares','All can if arranged right'], correct:3, expl:'Many 6-square nets work, but not every arrangement. Some layouts do fold into a cube.' },
+                ],
+                '7-6': [
+                    { type:'mc', q:'Surface area of a cube with edge 5 cm?', opts:['150 cm²','125 cm²','30 cm²','100 cm²'], correct:0, expl:'6 × 5² = 150.' },
+                    { type:'mc', q:'Rectangular prism: length 2, width 3, height 4. Surface area?', opts:['52','24','48','12'], correct:0, expl:'2(2×3 + 2×4 + 3×4) = 2(6+8+12)=52.' },
+                    { type:'mc', q:'A cube has edge 3 ft. Its surface area is?', opts:['54 ft²','27 ft²','36 ft²','18 ft²'], correct:0, expl:'6 × 9 = 54.' },
+                    { type:'mc', q:'Find surface area of a rectangular prism 5 cm × 2 cm × 3 cm.', opts:['62 cm²','30 cm²','31 cm²','60 cm²'], correct:0, expl:'2(5×2 + 5×3 + 2×3) = 2(10+15+6)=62.' },
+                    { type:'mc', q:'Surface area measures?', opts:['Area of all faces','Volume','Perimeter','One face only'], correct:0, expl:'It is the total area of the outer surfaces.' },
+                    { type:'mc', q:'A cube\'s edge is doubled. How does surface area change?', opts:['Quadruples','Doubles','Stays same','Triples'], correct:0, expl:'If edge ×2, each face area ×4, so total ×4.' },
+                    { type:'mc', q:'What is the surface area of a cube with side 2.5 cm?', opts:['37.5 cm²','25 cm²','15 cm²','50 cm²'], correct:0, expl:'6 × (2.5)² = 6 × 6.25 = 37.5.' },
+                    { type:'mc', q:'A box measures 1 cm by 1 cm by 10 cm. Surface area?', opts:['42 cm²','20 cm²','40 cm²','22 cm²'], correct:0, expl:'2(1×1 + 1×10 + 1×10) = 2(1+10+10)=42.' },
+                    { type:'mc', q:'Why do we need surface area?', opts:['To find amount of wrapping paper','To find space inside','To find weight','To find height'], correct:0, expl:'Surface area helps know how much material to cover a solid.' },
+                    { type:'mc', q:'Surface area of a prism with length 4, width 1, height 7?', opts:['78','28','56','14'], correct:0, expl:'2(4×1 + 4×7 + 1×7) = 2(4+28+7)=78.' },
+                ],
+                '7-7': [
+                    { type:'mc', q:'Surface area of a square pyramid: base edge 6, slant height 5. Area?', opts:['96','60','36','120'], correct:0, expl:'Base 36 + 4×(½×6×5)=36+60=96.' },
+                    { type:'mc', q:'A square pyramid has base side 4 m, slant height 6 m. Surface area?', opts:['64 m²','48 m²','80 m²','32 m²'], correct:0, expl:'Base=16, triangles=4×(½×4×6)=48, total 64.' },
+                    { type:'mc', q:'Surface area of a pyramid includes?', opts:['Base area + lateral faces','Only base','Only lateral faces','Base × height'], correct:0, expl:'Total surface = area of base + area of all triangular faces.' },
+                    { type:'mc', q:'If slant height is unknown, we can find it using?', opts:['Pythagorean theorem','Perimeter','Area formula','Diameter'], correct:0, expl:'Slant height, height, and half the base side form a right triangle.' },
+                    { type:'mc', q:'A pyramid with base 10 cm² and 4 triangular faces each 15 cm² has surface area?', opts:['70 cm²','25 cm²','60 cm²','100 cm²'], correct:0, expl:'10 + 4×15 = 70.' },
+                    { type:'mc', q:'Which shape is the base of a triangular pyramid?', opts:['Triangle','Square','Rectangle','Hexagon'], correct:0, expl:'A triangular pyramid (tetrahedron) has a triangular base.' },
+                    { type:'mc', q:'Lateral surface area of a pyramid is?', opts:['Sum of areas of triangular faces','Area of base','Total surface - base','Both A and C'], correct:3, expl:'Lateral area = sum of side faces, also total - base.' },
+                    { type:'mc', q:'A square pyramid base edge 8 cm, slant height 10 cm. Area?', opts:['224 cm²','144 cm²','80 cm²','160 cm²'], correct:0, expl:'Base 64 + 4×(½×8×10)=64+160=224.' },
+                    { type:'mc', q:'Surface area is measured in?', opts:['Square units','Cubic units','Linear units','Radians'], correct:0, expl:'Always square units (cm², m², etc.).' },
+                    { type:'mc', q:'How many faces does a square pyramid have?', opts:['5','4','6','8'], correct:0, expl:'1 square base + 4 triangles = 5 faces.' },
+                ],
+                '7-8': [
+                    { type:'mc', q:'Volume of a rectangular prism with length 2½, width 3, height 4?', opts:['30','20','15','25'], correct:0, expl:'2.5 × 3 × 4 = 30.' },
+                    { type:'mc', q:'Find volume: length 1.5 cm, width 2 cm, height 3 cm.', opts:['9 cm³','6.5 cm³','3 cm³','7.5 cm³'], correct:0, expl:'1.5 × 2 × 3 = 9.' },
+                    { type:'mc', q:'A cube with edge ½ ft has volume?', opts:['1/8 ft³','½ ft³','1 ft³','¼ ft³'], correct:0, expl:'(½)³ = 1/8.' },
+                    { type:'mc', q:'Volume is measured in?', opts:['Cubic units','Square units','Linear units','Degrees'], correct:0, expl:'Volume uses cubic units (cm³, in³).' },
+                    { type:'mc', q:'A box measures 2.5 in by 4 in by 3 in. Volume?', opts:['30 in³','9.5 in³','20 in³','24 in³'], correct:0, expl:'2.5 × 4 × 3 = 30.' },
+                    { type:'mc', q:'If length is 3/4 m, width 2 m, height 5 m, volume?', opts:['7.5 m³','15 m³','3.75 m³','10 m³'], correct:0, expl:'0.75 × 2 × 5 = 7.5.' },
+                    { type:'mc', q:'A cube has volume 27 cm³. Edge length?', opts:['3 cm','9 cm','6 cm','4 cm'], correct:0, expl:'Cube root of 27 is 3.' },
+                    { type:'mc', q:'To find volume of a prism, you multiply?', opts:['Base area × height','Length + width + height','Perimeter × height','2×base+height'], correct:0, expl:'Volume = area of base × height.' },
+                    { type:'mc', q:'A prism has base area 12 cm² and height 5 cm. Volume?', opts:['60 cm³','17 cm³','30 cm³','24 cm³'], correct:0, expl:'12 × 5 = 60.' },
+                    { type:'mc', q:'What is the volume of a cube with side 1.5 m?', opts:['3.375 m³','4.5 m³','2.25 m³','6 m³'], correct:0, expl:'1.5³ = 3.375.' },
+                ],
+            };
+
+            function buildTopicsGrid() {
+                const grid = document.getElementById('topicsGrid');
+                grid.innerHTML = '';
+                topics.forEach((t, i) => {
+                    const card = document.createElement('div');
+                    card.className = 'topic-card';
+                    card.innerHTML = `<div style="font-size:1.8em;">${t.icon}</div><div class="topic-num">Topic ${t.num}</div><div class="topic-title">${t.title}</div>`;
+                    card.addEventListener('click', () => startQuiz(i));
+                    grid.appendChild(card);
+                });
+            }
+
+            function startQuiz(ti) {
+                currentTopicIndex = ti; currentQuestionIndex = 0; score = 0; answered = false; miniGameActive = false; interactiveCanvasData = null;
+                document.getElementById('quizScore').textContent = '0';
+                document.getElementById('quizTopicLabel').textContent = 'Topic ' + topics[ti].num;
+                document.getElementById('progressBar').style.width = '0%';
+                document.getElementById('feedbackMsg').textContent = ''; document.getElementById('feedbackMsg').className = 'feedback-msg';
+                document.getElementById('stepByStep').classList.add('hidden'); document.getElementById('nextBtn').classList.add('hidden');
+                document.getElementById('btnCheckInteractive').classList.add('hidden');
+                document.getElementById('mcOptions').innerHTML = ''; document.getElementById('interactiveContainer').classList.add('hidden');
+                showScreen('screenQuiz'); renderQuestion();
+            }
+
+            function shuffleArray(arr) { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+            function renderQuestion() {
+                const qData = allQuestions[topics[currentTopicIndex].id][currentQuestionIndex];
+                answered = false; interactiveCanvasData = null;
+                document.getElementById('qNum').textContent = currentQuestionIndex + 1;
+                document.getElementById('questionText').textContent = qData.q;
+                document.getElementById('progressBar').style.width = ((currentQuestionIndex) / 10 * 100) + '%';
+                document.getElementById('feedbackMsg').textContent = ''; document.getElementById('feedbackMsg').className = 'feedback-msg';
+                document.getElementById('stepByStep').classList.add('hidden'); document.getElementById('nextBtn').classList.add('hidden');
+                document.getElementById('btnCheckInteractive').classList.add('hidden');
+                document.getElementById('mcOptions').innerHTML = ''; document.getElementById('interactiveContainer').classList.add('hidden');
+                if (qData.type === 'mc') {
+                    document.getElementById('mcOptions').classList.remove('hidden');
+                    const sh = shuffleArray(qData.opts); qData._shuffledOpts = sh; qData._shuffledCorrect = sh.indexOf(qData.opts[qData.correct]);
+                    const grid = document.getElementById('mcOptions');
+                    sh.forEach((opt, i) => { const btn = document.createElement('button'); btn.className = 'option-btn'; btn.textContent = opt; btn.addEventListener('click', () => handleMC(i, qData)); grid.appendChild(btn); });
+                } else if (qData.type === 'interactive') {
+                    document.getElementById('interactiveContainer').classList.remove('hidden');
+                    document.getElementById('btnCheckInteractive').classList.remove('hidden');
+                    buildInteractiveCanvas(qData);
+                }
+            }
+
+            function buildInteractiveCanvas(qData) {
+                const container = document.getElementById('interactiveContainer'); container.innerHTML = '';
+                const canvas = document.createElement('canvas'); canvas.className = 'interactive-canvas'; canvas.width = 400; canvas.height = 260;
+                const ctx = canvas.getContext('2d');
+                const W = 400, H = 260;
+                let correctZone = null;
+                function draw() {
+                    ctx.clearRect(0, 0, W, H);
+                    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+                    ctx.strokeStyle = '#2d3748'; ctx.lineWidth = 2.5;
+                    if (qData.shape === 'parallelogram_base' || qData.shape === 'parallelogram_height') {
+                        ctx.beginPath(); ctx.moveTo(80, 180); ctx.lineTo(320, 180); ctx.lineTo(280, 60); ctx.lineTo(40, 60); ctx.closePath(); ctx.stroke();
+                        if (qData.shape === 'parallelogram_base') {
+                            correctZone = {x:80, y:180, w:240, h:20};
+                            ctx.fillStyle = 'rgba(46,204,113,0.15)'; ctx.fillRect(80,175,240,20);
+                        } else {
+                            correctZone = {x:180, y:60, w:2, h:120};
+                            ctx.setLineDash([6,6]); ctx.beginPath(); ctx.moveTo(180,60); ctx.lineTo(180,180); ctx.stroke(); ctx.setLineDash([]);
+                        }
+                    } else if (qData.shape === 'triangle_height' || qData.shape === 'triangle_base') {
+                        ctx.beginPath(); ctx.moveTo(200,40); ctx.lineTo(340,200); ctx.lineTo(60,200); ctx.closePath(); ctx.stroke();
+                        if (qData.shape === 'triangle_base') {
+                            correctZone = {x:60, y:200, w:280, h:20};
+                            ctx.fillStyle = 'rgba(46,204,113,0.15)'; ctx.fillRect(60,195,280,20);
+                        } else {
+                            correctZone = {x:200, y:40, w:2, h:160};
+                            ctx.setLineDash([6,6]); ctx.beginPath(); ctx.moveTo(200,40); ctx.lineTo(200,200); ctx.stroke(); ctx.setLineDash([]);
+                        }
+                    } else if (qData.shape === 'trapezoid_longbase') {
+                        ctx.beginPath(); ctx.moveTo(60,200); ctx.lineTo(340,200); ctx.lineTo(300,70); ctx.lineTo(100,70); ctx.closePath(); ctx.stroke();
+                        correctZone = {x:60, y:200, w:280, h:20};
+                        ctx.fillStyle = 'rgba(46,204,113,0.15)'; ctx.fillRect(60,195,280,20);
+                    }
+                }
+                draw();
+                interactiveCanvasData = { canvas, correctZone, qData, clicked: false };
+                canvas.addEventListener('click', (e) => {
+                    if (answered || interactiveCanvasData.clicked) return;
+                    const rect = canvas.getBoundingClientRect();
+                    const mx = (e.clientX - rect.left) * (W / rect.width);
+                    const my = (e.clientY - rect.top) * (H / rect.height);
+                    interactiveCanvasData.clicked = true;
+                    const zone = interactiveCanvasData.correctZone;
+                    const hit = mx >= zone.x && mx <= zone.x+zone.w && my >= zone.y && my <= zone.y+zone.h;
+                    processAnswer(hit, qData, () => {});
+                });
+                container.appendChild(canvas);
+            }
+
+            function handleMC(chosen, qData) {
+                if (answered) return; answered = true;
+                const btns = document.querySelectorAll('#mcOptions .option-btn'); btns.forEach(b => b.disabled = true);
+                const ok = chosen === qData._shuffledCorrect;
+                processAnswer(ok, qData, () => { if (ok) btns[chosen].classList.add('correct-flash'); else { btns[chosen].classList.add('wrong-flash'); btns[qData._shuffledCorrect].classList.add('correct-flash'); } });
+            }
+
+            document.getElementById('btnCheckInteractive').addEventListener('click', () => {
+                if (answered || !interactiveCanvasData || interactiveCanvasData.clicked) return;
+                interactiveCanvasData.clicked = true;
+                processAnswer(false, interactiveCanvasData.qData, () => {});
+            });
+
+            function processAnswer(ok, qData, visualCb) {
+                answered = true; const fb = document.getElementById('feedbackMsg'); const step = document.getElementById('stepByStep');
+                if (ok) { score++; document.getElementById('quizScore').textContent = score; fb.textContent = '⭐ Brilliant!'; fb.className = 'feedback-msg correct'; soundCorrect(); spawnConfetti(); step.classList.add('hidden'); }
+                else { fb.textContent = 'Oh oh! Look below 👇'; fb.className = 'feedback-msg wrong'; soundWrong(); step.classList.remove('hidden'); step.innerHTML = '<strong>📝 Step by step:</strong><br>' + qData.expl; }
+                if (visualCb) visualCb(); document.getElementById('nextBtn').classList.remove('hidden');
+            }
+
+            function nextQuestion() {
+                currentQuestionIndex++; document.getElementById('stepByStep').classList.add('hidden'); document.getElementById('feedbackMsg').textContent = '';
+                document.getElementById('interactiveContainer').classList.add('hidden'); document.getElementById('btnCheckInteractive').classList.add('hidden');
+                document.getElementById('mcOptions').innerHTML = ''; interactiveCanvasData = null;
+                document.getElementById('progressBar').style.width = ((currentQuestionIndex) / 10 * 100) + '%';
+                if (currentQuestionIndex === 5 && !miniGameActive) { miniGameActive = true; startTargetTap(); return; }
+                if (currentQuestionIndex >= 10) { showResults(); return; }
+                renderQuestion();
+            }
+
+            function spawnConfetti() { const em = ['⭐','✨','🌟','💫']; for (let i=0;i<8;i++) setTimeout(()=>{ const p=document.createElement('span'); p.className='confetti-piece'; p.textContent=em[Math.floor(Math.random()*em.length)]; p.style.left=Math.random()*90+'%'; p.style.top=Math.random()*20+'%'; document.body.appendChild(p); setTimeout(()=>p.remove(),1500); }, i*40); }
+
+            function startTargetTap() {
+                const targets = ['🐟','🐠','🐙','🦀','🐳','🐋','🦈','🐬','🐡','🐚'];
+                targetEmoji = targets[Math.floor(Math.random()*targets.length)];
+                document.getElementById('targetLabel').textContent = targetEmoji;
+                miniPopCount = 0; miniTimerSec = 15;
+                document.getElementById('miniPopCount').textContent = '0';
+                document.getElementById('miniTimer').textContent = '15s';
+                const area = document.getElementById('miniGameArea');
+                area.querySelectorAll('.target-item').forEach(e=>e.remove());
+                showScreen('screenMiniGame');
+                if (miniInterval) clearInterval(miniInterval);
+                if (spawnInterval) clearInterval(spawnInterval);
+                miniInterval = setInterval(() => { miniTimerSec--; document.getElementById('miniTimer').textContent = miniTimerSec+'s'; if(miniTimerSec<=0) endTargetTap(); }, 1000);
+                spawnInterval = setInterval(spawnTargetItem, 750);
+                setTimeout(spawnTargetItem, 200);
+            }
+            function spawnTargetItem() {
+                if (miniTimerSec <= 0) return;
+                const area = document.getElementById('miniGameArea');
+                const el = document.createElement('span');
+                el.className = 'target-item';
+                if (Math.random() < 0.55) {
+                    el.textContent = targetEmoji;
+                } else {
+                    const others = ['🐟','🐠','🐙','🦀','🐳','🐋','🦈','🐬','🐡','🐚'].filter(e => e !== targetEmoji);
+                    el.textContent = others[Math.floor(Math.random() * others.length)];
+                }
+                el.style.left = Math.random()*80+'%'; el.style.bottom = '-70px';
+                el.style.animationDuration = (2.5+Math.random()*2)+'s';
+                el.addEventListener('pointerdown', (e) => {
+                    e.preventDefault();
+                    if (el.classList.contains('popped')) return;
+                    if (el.textContent === targetEmoji) {
+                        el.classList.add('popped');
+                        miniPopCount++;
+                        document.getElementById('miniPopCount').textContent = miniPopCount;
+                        soundPop();
+                        setTimeout(()=>el.remove(), 300);
+                    } else {
+                        el.style.transform = 'scale(1.2)';
+                        setTimeout(()=> el.style.transform = '', 150);
+                    }
+                });
+                area.appendChild(el);
+                setTimeout(()=> { if(!el.classList.contains('popped')) el.remove(); }, 3500);
+            }
+            function endTargetTap() {
+                clearInterval(miniInterval); clearInterval(spawnInterval);
+                miniInterval = null; spawnInterval = null;
+                document.getElementById('miniGameArea').querySelectorAll('.target-item').forEach(e=>e.remove());
+                if (currentQuestionIndex >= 10) showResults();
+                else { renderQuestion(); showScreen('screenQuiz'); }
+            }
+
+            function showResults() { document.getElementById('resultsScore').textContent = score+' / 10'; buildLeaderboard(); showScreen('screenResults'); if(score>=8) soundCheer(); }
+            function buildLeaderboard() {
+                const lb = document.getElementById('leaderboardArea'); const fic = ['Nadia','Karim','Yara','Tarek'];
+                let data = [{name:studentName,score:score,isStudent:true}];
+                fic.forEach(n=>{ let s=Math.floor(Math.random()*6)+4; data.push({name:n,score:s,isStudent:false}); });
+                data.sort((a,b)=>b.score-a.score);
+                let html='<h3 style="color:var(--emerald-dark);">🏅 Explorer Leaderboard 🏅</h3>';
+                data.forEach((d,i)=>{ let cls='',badge='🏅'; if(i===0){cls='gold-row';badge='🥇';} html+=`<div class="lb-row ${cls}"><span>${badge}</span><span>${d.name}${d.isStudent?' ⭐':''}</span><span>${d.score}/10</span></div>`; });
+                lb.innerHTML=html;
+            }
+            function showCertificateScreen(){ document.getElementById('certStudentName').textContent=studentName; document.getElementById('certScore').textContent=score+' / 10'; showScreen('screenCertificate'); }
+            function goToResultsFromCert(){ showScreen('screenResults'); }
+            function printCertificate(){ const cd=document.getElementById('certificateContent').cloneNode(true); const w=window.open('','_blank','width=700,height=800'); w.document.write(`<!DOCTYPE html><html><head><title>Certificate</title><style>body{font-family:'Segoe UI';background:#fff;display:flex;justify-content:center;align-items:center;min-height:100vh;}.certificate{border:4px double #2ecc71;padding:30px;}</style></head><body>${cd.outerHTML}</body></html>`); w.document.close(); setTimeout(()=>w.print(),500); }
+            function restartSameTopic(){ if(currentTopicIndex>=0) startQuiz(currentTopicIndex); else goToTopics(); }
+
+            document.getElementById('btnStartAdventure').addEventListener('click',goToNameEntry);
+            document.getElementById('btnConfirmName').addEventListener('click',confirmName);
+            document.getElementById('btnChangeName').addEventListener('click',goBackToWelcome);
+            document.getElementById('nextBtn').addEventListener('click',nextQuestion);
+            document.getElementById('btnRetry').addEventListener('click',restartSameTopic);
+            document.getElementById('btnAllTopics').addEventListener('click',goToTopics);
+            document.getElementById('btnViewCertificate').addEventListener('click',showCertificateScreen);
+            document.getElementById('btnHome').addEventListener('click',goBackToWelcome);
+            document.getElementById('btnPrint').addEventListener('click',printCertificate);
+            document.getElementById('btnBackToResults').addEventListener('click',goToResultsFromCert);
+            document.getElementById('studentNameInput').addEventListener('keydown',e=>{ if(e.key==='Enter')confirmName(); });
+            buildTopicsGrid();
+        })();
+    </script>
+</body>
+</html>
